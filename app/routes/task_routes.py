@@ -19,7 +19,7 @@ def create_task(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(RoleEnum.admin)),
 ):
-    return create_task_controller(db, data, current_user.id)
+    return create_task_controller(db, data, current_user)
 
 
 @router.get("/", response_model=List[TaskResponse])
@@ -27,7 +27,7 @@ def list_tasks(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(RoleEnum.admin)),
 ):
-    return list_tasks_controller(db)
+    return list_tasks_controller(db, current_user)
 
 
 @router.get("/my-tasks", response_model=List[TaskResponse])

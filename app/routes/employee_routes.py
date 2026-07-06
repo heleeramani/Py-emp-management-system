@@ -17,14 +17,14 @@ def create_employee(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(RoleEnum.admin)),
 ):
-    return create_employee_controller(db, data)
+    return create_employee_controller(db, data, current_user)
 
 @router.get("/", response_model=List[EmployeeResponse])
 def list_employees(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(RoleEnum.admin)),
 ):
-    return list_employees_controller(db)
+    return list_employees_controller(db, current_user)
 
 @router.get("/{employee_id}", response_model=EmployeeResponse)
 def get_employee(
@@ -32,4 +32,4 @@ def get_employee(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(RoleEnum.admin)),
 ):
-    return get_employee_controller(db, employee_id)
+    return get_employee_controller(db, employee_id, current_user)

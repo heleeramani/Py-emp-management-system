@@ -3,17 +3,17 @@ from fastapi import HTTPException, status
 from app.models.task_model import Task, TaskStatusEnum
 from app.models.user_model import User, RoleEnum
 from app.schemas.task_schema import TaskCreate, TaskStatusUpdate, TaskUpdate, TaskReassign
+from app.utils.authorization import get_employee_for_admin, get_task_for_user
 
-def create_task(db: Session, data: TaskCreate, created_by_id: int) -> Task:
-    employee = db.query(User).filter(User.id == data.assigned_to_id, User.role == RoleEnum.employee).first()
-    if not employee:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employee not found")
+
+def create_task(db: Session, data: TaskCreate, admin: User) -> Task:
+    get_employee_for_admin(db, data.assigned_to_id, admin.id)
 
     new_task = Task(
         title=data.title,
         description=data.description,
         assigned_to_id=data.assigned_to_id,
-        created_by_id=created_by_id,
+        created_by_id=admin.id,
     )
     db.add(new_task)
     db.commit()
@@ -21,19 +21,12 @@ def create_task(db: Session, data: TaskCreate, created_by_id: int) -> Task:
     return new_task
 
 
-def get_all_tasks(db: Session):
-    return db.query(Task).all()
+def get_all_tasks(db: Session, admin_id: int):
+    return db.query(Task).filter(Task.created_by_id == admin_id).all()
 
 
 def get_task_by_id(db: Session, task_id: int, requesting_user: User) -> Task:
-    task = db.query(Task).filter(Task.id == task_id).first()
-    if not task:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Task not found")
-
-    if requesting_user.role == RoleEnum.employee and task.assigned_to_id != requesting_user.id:
-        raise HTTPException(status_code=status.HTTP_403_FORBIDDEN, detail="You can only view tasks assigned to you")
-
-    return task
+    return get_task_for_user(db, task_id, requesting_user)
 
 
 def get_tasks_for_employee(db: Session, employee_id: int):
@@ -56,8 +49,9 @@ def update_task_status(db: Session, task_id: int, employee_id: int, data: TaskSt
     db.refresh(task)
     return task
 
+
 def update_task(db: Session, task_id: int, data: TaskUpdate, requesting_user: User) -> Task:
-    task = get_task_by_id(db, task_id, requesting_user)
+    task = get_task_for_user(db, task_id, requesting_user)
     if data.title is not None:
         task.title = data.title
     if data.description is not None:
@@ -66,20 +60,19 @@ def update_task(db: Session, task_id: int, data: TaskUpdate, requesting_user: Us
     db.refresh(task)
     return task
 
+
 def delete_task(db: Session, task_id: int, requesting_user: User) -> None:
-    task = get_task_by_id(db, task_id, requesting_user)
+    task = get_task_for_user(db, task_id, requesting_user)
     db.delete(task)
     db.commit()
-    
-def reassign_task(db: Session, task_id: int, data: TaskReassign, requesting_user: User) -> Task:
-    task = get_task_by_id(db, task_id, requesting_user)
 
-    employee = db.query(User).filter(User.id == data.assigned_to_id, User.role == RoleEnum.employee).first()
-    if not employee:
-        raise HTTPException(status_code=status.HTTP_404_NOT_FOUND, detail="Employee not found")
+
+def reassign_task(db: Session, task_id: int, data: TaskReassign, requesting_user: User) -> Task:
+    task = get_task_for_user(db, task_id, requesting_user)
+    get_employee_for_admin(db, data.assigned_to_id, requesting_user.id)
 
     task.assigned_to_id = data.assigned_to_id
-    task.status = TaskStatusEnum.pending  # resets so it doesn't stay "completed" under the new person
+    task.status = TaskStatusEnum.pending
     db.commit()
     db.refresh(task)
     return task

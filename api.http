@@ -1,0 +1,122 @@
+@baseUrl = http://127.0.0.1:8000
+@adminToken = paste_admin_access_token_here
+@employeeToken = paste_employee_access_token_here
+
+### Register admin (public)
+POST {{baseUrl}}/api/auth/register
+Content-Type: application/json
+
+{
+  "name": "Admin User",
+  "email": "admin@example.com",
+  "password": "123456",
+  "role": "admin"
+}
+
+### Login admin (public)
+# @name loginAdmin
+POST {{baseUrl}}/api/auth/login
+Content-Type: application/json
+
+{
+  "email": "admin@example.com",
+  "password": "123456"
+}
+
+### Refresh token (public)
+POST {{baseUrl}}/api/auth/refresh
+Content-Type: application/json
+
+{
+  "refresh_token": "paste_refresh_token"
+}
+
+### Current user profile
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{adminToken}}
+
+### Admin-only test
+GET {{baseUrl}}/api/auth/admin-only
+Authorization: Bearer {{adminToken}}
+
+### Create department (admin)
+POST {{baseUrl}}/api/departments/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "HR",
+  "description": "Human Resource"
+}
+
+### List departments
+GET {{baseUrl}}/api/departments/
+Authorization: Bearer {{adminToken}}
+
+### Get department
+GET {{baseUrl}}/api/departments/1
+Authorization: Bearer {{adminToken}}
+
+### Department employees
+GET {{baseUrl}}/api/departments/1/employees
+Authorization: Bearer {{adminToken}}
+
+### Create employee (admin)
+POST {{baseUrl}}/api/employees/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "name": "Riya Shah",
+  "email": "riya@example.com",
+  "password": "123456",
+  "department_id": 1
+}
+
+### List employees (admin)
+GET {{baseUrl}}/api/employees/
+Authorization: Bearer {{adminToken}}
+
+### Create task (admin)
+POST {{baseUrl}}/api/tasks/
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{
+  "title": "Learning Python",
+  "description": "Learn and making demo",
+  "assigned_to_id": 2
+}
+
+### List tasks (admin)
+GET {{baseUrl}}/api/tasks/
+Authorization: Bearer {{adminToken}}
+
+### My tasks (employee)
+GET {{baseUrl}}/api/tasks/my-tasks
+Authorization: Bearer {{employeeToken}}
+
+### Update task status (employee)
+PATCH {{baseUrl}}/api/tasks/1/status
+Authorization: Bearer {{employeeToken}}
+Content-Type: application/json
+
+{ "status": "completed" }
+
+### Update task (admin)
+PATCH {{baseUrl}}/api/tasks/1
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "title": "Updated title" }
+
+### Reassign task (admin)
+PATCH {{baseUrl}}/api/tasks/1/reassign
+Authorization: Bearer {{adminToken}}
+Content-Type: application/json
+
+{ "assigned_to_id": 3 }
+
+### Delete task (admin)
+DELETE {{baseUrl}}/api/tasks/1
+Authorization: Bearer {{adminToken}}

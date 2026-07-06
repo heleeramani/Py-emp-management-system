@@ -18,14 +18,14 @@ def create_department(
     db: Session = Depends(get_db),
     current_user: User = Depends(require_role(RoleEnum.admin)),
 ):
-    return create_department_controller(db, data)
+    return create_department_controller(db, data, current_user)
 
 @router.get("/", response_model=List[DepartmentResponse])
 def list_departments(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return list_departments_controller(db)
+    return list_departments_controller(db, current_user)
 
 @router.get("/{department_id}", response_model=DepartmentResponse)
 def get_department(
@@ -33,7 +33,7 @@ def get_department(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    return get_department_controller(db, department_id)
+    return get_department_controller(db, department_id, current_user)
 
 @router.get("/{department_id}/employees", response_model=List[EmployeeResponse])
 def get_department_employees(
@@ -41,5 +41,5 @@ def get_department_employees(
     db: Session = Depends(get_db),
     current_user: User = Depends(get_current_user),
 ):
-    department = get_department_controller(db, department_id)
-    return department.employees
+    department = get_department_controller(db, department_id, current_user)
+    return [emp for emp in department.employees if emp.admin_id == department.admin_id]
