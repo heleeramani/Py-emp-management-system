@@ -1,17 +1,18 @@
 import { api } from './client'
+import { ENDPOINTS } from './config'
 
 export async function login(email, password) {
-  const { data } = await api.post('/api/auth/login', { email, password })
+  const { data } = await api.post(ENDPOINTS.auth.login, { email, password })
   return data
 }
 
 export async function register(payload) {
-  const { data } = await api.post('/api/auth/register', payload)
+  const { data } = await api.post(ENDPOINTS.auth.register, payload)
   return data
 }
 
 export async function getMe() {
-  const { data } = await api.get('/api/auth/me')
+  const { data } = await api.get(ENDPOINTS.auth.me)
   return data
 }
 

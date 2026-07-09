@@ -1,13 +1,10 @@
 import axios from 'axios'
-
-const API_BASE =
-  import.meta.env.VITE_API_URL || 'https://py-emp-management-system.onrender.com'
+import { API_BASE_URL, ENDPOINTS } from './config'
 
 export const api = axios.create({
-  baseURL: API_BASE,
+  baseURL: API_BASE_URL,
   headers: { 'Content-Type': 'application/json' },
 })
-
 api.interceptors.request.use((config) => {
   const token = localStorage.getItem('access_token')
   if (token) {
@@ -58,9 +55,10 @@ api.interceptors.response.use(
     isRefreshing = true
 
     try {
-      const { data } = await axios.post(`${API_BASE}/api/auth/refresh`, {
-        refresh_token: refreshToken,
-      })
+      const { data } = await axios.post(
+        `${API_BASE_URL}${ENDPOINTS.auth.refresh}`,
+        { refresh_token: refreshToken }
+      )
       localStorage.setItem('access_token', data.access_token)
       localStorage.setItem('refresh_token', data.refresh_token)
       processQueue(null, data.access_token)
@@ -83,6 +81,9 @@ export function getErrorMessage(error) {
     if (typeof detail === 'string') return detail
     if (Array.isArray(detail)) {
       return detail.map((d) => d.msg).filter(Boolean).join(', ')
+    }
+    if (error.response?.status === 404) {
+      return 'API not found. Check that the frontend is calling the backend URL, not the frontend URL.'
     }
     if (error.response?.status === 500) {
       return 'Server error. Ensure the database migration has been run (alembic upgrade head).'

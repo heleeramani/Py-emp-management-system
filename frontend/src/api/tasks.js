@@ -1,35 +1,36 @@
 import { api } from './client'
+import { ENDPOINTS } from './config'
 
 export async function listTasks() {
-  const { data } = await api.get('/api/tasks/')
+  const { data } = await api.get(ENDPOINTS.tasks.list)
   return data
 }
 
 export async function listMyTasks() {
-  const { data } = await api.get('/api/tasks/my-tasks')
+  const { data } = await api.get(ENDPOINTS.tasks.myTasks)
   return data
 }
 
 export async function createTask(payload) {
-  const { data } = await api.post('/api/tasks/', payload)
+  const { data } = await api.post(ENDPOINTS.tasks.list, payload)
   return data
 }
 
 export async function updateTaskStatus(taskId, status) {
-  const { data } = await api.patch(`/api/tasks/${taskId}/status`, { status })
+  const { data } = await api.patch(ENDPOINTS.tasks.status(taskId), { status })
   return data
 }
 
 export async function updateTask(taskId, payload) {
-  const { data } = await api.patch(`/api/tasks/${taskId}`, payload)
+  const { data } = await api.patch(ENDPOINTS.tasks.detail(taskId), payload)
   return data
 }
 
 export async function reassignTask(taskId, assigned_to_id) {
-  const { data } = await api.patch(`/api/tasks/${taskId}/reassign`, { assigned_to_id })
+  const { data } = await api.patch(ENDPOINTS.tasks.reassign(taskId), { assigned_to_id })
   return data
 }
 
 export async function deleteTask(taskId) {
-  await api.delete(`/api/tasks/${taskId}`)
+  await api.delete(ENDPOINTS.tasks.detail(taskId))
 }

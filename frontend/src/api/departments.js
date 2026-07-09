@@ -1,21 +1,22 @@
 import { api } from './client'
+import { ENDPOINTS } from './config'
 
 export async function listDepartments() {
-  const { data } = await api.get('/api/departments/')
+  const { data } = await api.get(ENDPOINTS.departments.list)
   return data
 }
 
 export async function getDepartment(id) {
-  const { data } = await api.get(`/api/departments/${id}`)
+  const { data } = await api.get(ENDPOINTS.departments.detail(id))
   return data
 }
 
 export async function createDepartment(payload) {
-  const { data } = await api.post('/api/departments/', payload)
+  const { data } = await api.post(ENDPOINTS.departments.list, payload)
   return data
 }
 
 export async function getDepartmentEmployees(id) {
-  const { data } = await api.get(`/api/departments/${id}/employees`)
+  const { data } = await api.get(ENDPOINTS.departments.employees(id))
   return data
 }

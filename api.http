@@ -1,4 +1,4 @@
-@baseUrl = http://127.0.0.1:8000
+@baseUrl = https://py-emp-management-system.onrender.com
 @adminToken = paste_admin_access_token_here
 @employeeToken = paste_employee_access_token_here
 
@@ -7,21 +7,29 @@ POST {{baseUrl}}/api/auth/register
 Content-Type: application/json
 
 {
-  "name": "Admin User",
-  "email": "admin@example.com",
+  "name": "emp4",
+  "email": "emp4@example.com",
   "password": "123456",
   "role": "admin"
 }
 
-### Login admin (public)
+### Login (public)
 # @name loginAdmin
 POST {{baseUrl}}/api/auth/login
 Content-Type: application/json
 
 {
-  "email": "admin@example.com",
+  "email": "emp4@example.com",
   "password": "123456"
 }
+
+### Current user profile
+GET {{baseUrl}}/api/auth/me
+Authorization: Bearer {{adminToken}}
+
+### Admin-only test
+GET {{baseUrl}}/api/auth/admin-only
+Authorization: Bearer {{adminToken}}
 
 ### Refresh token (public)
 POST {{baseUrl}}/api/auth/refresh
@@ -31,12 +39,8 @@ Content-Type: application/json
   "refresh_token": "paste_refresh_token"
 }
 
-### Current user profile
-GET {{baseUrl}}/api/auth/me
-Authorization: Bearer {{adminToken}}
-
-### Admin-only test
-GET {{baseUrl}}/api/auth/admin-only
+### List employees (admin)
+GET {{baseUrl}}/api/employees/
 Authorization: Bearer {{adminToken}}
 
 ### Create department (admin)
@@ -72,10 +76,6 @@ Content-Type: application/json
   "password": "123456",
   "department_id": 1
 }
-
-### List employees (admin)
-GET {{baseUrl}}/api/employees/
-Authorization: Bearer {{adminToken}}
 
 ### Create task (admin)
 POST {{baseUrl}}/api/tasks/
