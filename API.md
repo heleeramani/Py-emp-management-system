@@ -2,7 +2,7 @@
 
 Base URL examples:
 - Local: `http://127.0.0.1:8000`
-- Production: `https://employee-management-system-xo06.onrender.com`
+- Production: `https://py-emp-management-system.onrender.com`
 
 ## Authentication
 
